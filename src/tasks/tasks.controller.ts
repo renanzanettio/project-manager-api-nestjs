@@ -1,6 +1,8 @@
 import {
   Body,
   Controller,
+  Delete,
+  HttpCode,
   Get,
   Param,
   Patch,
@@ -35,5 +37,11 @@ export class TasksController {
   @Patch(':id')
   update(@Param() params: IdParamDto, @Body() dto: UpdateTaskDto) {
     return this.tasksService.update(params.id, dto);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  remove(@Param() params: IdParamDto) {
+    return this.tasksService.remove(params.id);
   }
 }

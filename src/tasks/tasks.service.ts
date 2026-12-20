@@ -86,4 +86,9 @@ export class TasksService {
       throw error;
     }
   }
+
+  async remove(id: string) {
+    const task = await this.taskModel.findByIdAndDelete(id);
+    if (!task) throw new NotFoundException('Tarefa não encontrada');
+  }
 }
