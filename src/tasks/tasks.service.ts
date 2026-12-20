@@ -1,6 +1,11 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { searchText } from '../common/search.dto';
 import { UsersService } from '../users/users.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { Task } from './task.schema';
@@ -28,5 +33,36 @@ export class TasksService {
     await this.usersService.checkParticipants(dto.participants);
 
     return task.save();
+  }
+
+  findAll(q?: string) {
+    const text = searchText(q ?? '');
+    const filter = q?.trim()
+      ? { $or: [{ title: text }, { description: text }] }
+      : {};
+    return this.taskModel
+      .find(filter)
+      .populate(
+        'createdBy participants',
+        'firstName lastName username jobPosition',
+      );
+  }
+
+  async findOne(id: string) {
+    const task = await this.taskModel.findById(id);
+
+    if (!task) {
+      throw new NotFoundException('Tarefa não encontrada');
+    }
+
+    return task;
+  }
+
+  async findDetails(id: string) {
+    const task = await this.findOne(id);
+    return task.populate(
+      'createdBy participants',
+      'firstName lastName username jobPosition',
+    );
   }
 }
