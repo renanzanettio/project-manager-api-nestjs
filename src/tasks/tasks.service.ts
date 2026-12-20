@@ -1,13 +1,15 @@
 import {
   BadRequestException,
   Injectable,
+  ConflictException,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Error as MongooseError } from 'mongoose';
 import { searchText } from '../common/search.dto';
 import { UsersService } from '../users/users.service';
 import { CreateTaskDto } from './dto/create-task.dto';
+import { UpdateTaskDto } from './dto/update-task.dto';
 import { Task } from './task.schema';
 
 @Injectable()
@@ -64,5 +66,24 @@ export class TasksService {
       'createdBy participants',
       'firstName lastName username jobPosition',
     );
+  }
+
+  async update(id: string, dto: UpdateTaskDto) {
+    const task = await this.findOne(id);
+    task.set(dto);
+    this.checkDates(task);
+
+    if (dto.participants) {
+      await this.usersService.checkParticipants(dto.participants);
+    }
+
+    try {
+      return await task.save();
+    } catch (error) {
+      if (error instanceof MongooseError.VersionError) {
+        throw new ConflictException('A tarefa mudou. Consulte novamente.');
+      }
+      throw error;
+    }
   }
 }

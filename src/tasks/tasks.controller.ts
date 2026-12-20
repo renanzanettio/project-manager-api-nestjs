@@ -1,7 +1,16 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { IdParamDto } from '../common/id-param.dto';
 import { SearchDto } from '../common/search.dto';
 import { CreateTaskDto } from './dto/create-task.dto';
+import { UpdateTaskDto } from './dto/update-task.dto';
 import { TasksService } from './tasks.service';
 
 @Controller('tasks')
@@ -21,5 +30,10 @@ export class TasksController {
   @Get(':id')
   findOne(@Param() params: IdParamDto) {
     return this.tasksService.findDetails(params.id);
+  }
+
+  @Patch(':id')
+  update(@Param() params: IdParamDto, @Body() dto: UpdateTaskDto) {
+    return this.tasksService.update(params.id, dto);
   }
 }
