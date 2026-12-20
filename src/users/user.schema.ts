@@ -19,6 +19,20 @@ export class User {
 
   @Prop({ select: false })
   passwordHash?: string;
+
+  @Prop()
+  twitter?: string;
+  @Prop()
+  instagram?: string;
+  @Prop()
+  linkedin?: string;
+
+  @Prop({ default: false })
+  notifyNewTasks: boolean;
+  @Prop({ default: false })
+  notifyNewMembers: boolean;
+  @Prop({ default: false })
+  notifyWeeklyReports: boolean;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
