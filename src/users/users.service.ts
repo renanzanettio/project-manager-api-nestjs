@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -63,5 +64,12 @@ export class UsersService {
     const user = await this.findOne(id);
     user.set(dto);
     return this.save(user);
+  }
+
+  async checkParticipants(ids: string[]) {
+    const count = await this.userModel.countDocuments({ _id: { $in: ids } });
+    if (count !== ids.length) {
+      throw new BadRequestException('Confira os participantes da tarefa');
+    }
   }
 }
