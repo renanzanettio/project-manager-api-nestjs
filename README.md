@@ -25,7 +25,7 @@ npm run start:dev
 ```
 
 A URI local padrão é mongodb://127.0.0.1:27017/project_manager_v2.
-No Compose, MONGO_URI usa o serviço mongo. O banco v2 é separado do primeiro guia.
+No Compose, MONGO_URI usa o serviço mongo.
 
 ## Rotas
 
