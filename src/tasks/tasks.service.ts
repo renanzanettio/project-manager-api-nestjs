@@ -11,6 +11,7 @@ import { searchText } from '../common/search.dto';
 import { UsersService } from '../users/users.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
+import { recordEvents } from './record-events';
 import { Task } from './task.schema';
 
 @Injectable()
@@ -35,7 +36,9 @@ export class TasksService {
     await this.usersService.findOne(dto.createdBy);
     await this.usersService.checkParticipants(dto.participants);
 
-    return task.save();
+    recordEvents(task, [], undefined, task.createdBy.toString());
+    await task.save();
+    return this.findOne(task._id.toString());
   }
 
   findAll(q?: string) {
@@ -70,16 +73,25 @@ export class TasksService {
   }
 
   async update(id: string, dto: UpdateTaskDto) {
-    const task = await this.findOne(id);
-    task.set(dto);
+    const task = await this.taskModel.findById(id).select('+events');
+    if (!task) throw new NotFoundException('Tarefa não encontrada');
+    const { actorId, ...changes } = dto;
+    const actor = actorId ? await this.usersService.findOne(actorId) : null;
+    const previous = task.participants.map((person) => person.toString());
+    const oldStatus = task.status;
+    task.set(changes);
     this.checkDates(task);
 
     if (dto.participants) {
       await this.usersService.checkParticipants(dto.participants);
     }
 
+    if (task.isModified()) {
+      recordEvents(task, previous, oldStatus, actor?._id.toString());
+    }
     try {
-      return await task.save();
+      await task.save();
+      return this.findOne(id);
     } catch (error) {
       if (error instanceof MongooseError.VersionError) {
         throw new ConflictException('A tarefa mudou. Consulte novamente.');

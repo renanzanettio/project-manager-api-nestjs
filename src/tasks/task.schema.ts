@@ -1,6 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
 import { User } from '../users/user.schema';
+import { TaskEvent, TaskEventSchema } from './task-event.schema';
 import { Priority, TaskStatus } from './task.enums';
 
 @Schema({ timestamps: true, optimisticConcurrency: true })
@@ -39,6 +40,12 @@ export class Task {
 
   @Prop()
   coverName?: string;
+
+  @Prop({ type: [TaskEventSchema], select: false, default: [] })
+  events: TaskEvent[];
+
+  @Prop()
+  completedAt?: Date;
 }
 
 export const TaskSchema = SchemaFactory.createForClass(Task);
