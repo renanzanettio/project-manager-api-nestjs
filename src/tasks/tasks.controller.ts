@@ -1,6 +1,11 @@
 import {
   Body,
   Controller,
+  Header,
+  Put,
+  StreamableFile,
+  UploadedFile,
+  UseInterceptors,
   Delete,
   HttpCode,
   Get,
@@ -9,6 +14,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { ImageUpload } from '../common/image';
 import { IdParamDto } from '../common/id-param.dto';
 import { SearchDto } from '../common/search.dto';
 import { CreateTaskDto } from './dto/create-task.dto';
@@ -43,5 +49,27 @@ export class TasksController {
   @HttpCode(204)
   remove(@Param() params: IdParamDto) {
     return this.tasksService.remove(params.id);
+  }
+
+  @Put(':id/cover')
+  @UseInterceptors(ImageUpload)
+  setCover(
+    @Param() params: IdParamDto,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    return this.tasksService.setCover(params.id, file);
+  }
+
+  @Get(':id/cover')
+  @Header('Cache-Control', 'no-store')
+  async getCover(@Param() params: IdParamDto) {
+    const bytes = await this.tasksService.getCover(params.id);
+    return new StreamableFile(bytes, { type: 'image/webp' });
+  }
+
+  @Delete(':id/cover')
+  @HttpCode(204)
+  removeCover(@Param() params: IdParamDto) {
+    return this.tasksService.removeCover(params.id);
   }
 }

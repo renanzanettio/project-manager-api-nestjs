@@ -8,6 +8,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { hash } from 'argon2';
 import { HydratedDocument, Model, mongo } from 'mongoose';
 import { CreateUserDto } from './dto/create-user.dto';
+import { prepareImage } from '../common/image';
 import { searchText } from '../common/search.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './user.schema';
@@ -71,5 +72,36 @@ export class UsersService {
     if (count !== ids.length) {
       throw new BadRequestException('Confira os participantes da tarefa');
     }
+  }
+
+  async setPhoto(id: string, file: Express.Multer.File) {
+    const bytes = await prepareImage(file, 512);
+    const url = '/users/' + id + '/photo';
+    const result = await this.userModel.updateOne(
+      { _id: id },
+      {
+        $set: { photo: bytes, photoUrl: url, photoName: file.originalname },
+      },
+    );
+    if (!result.matchedCount)
+      throw new NotFoundException('Registro não encontrado');
+    return { photoUrl: url };
+  }
+
+  async getPhoto(id: string) {
+    const doc = await this.userModel.findById(id).select('+photo');
+    if (!doc?.photo) throw new NotFoundException('Imagem não encontrada');
+    return doc.photo;
+  }
+
+  async removePhoto(id: string) {
+    const result = await this.userModel.updateOne(
+      { _id: id },
+      {
+        $unset: { photo: 1, photoUrl: 1, photoName: 1 },
+      },
+    );
+    if (!result.matchedCount)
+      throw new NotFoundException('Registro não encontrado');
   }
 }

@@ -33,6 +33,14 @@ export class User {
   notifyNewMembers: boolean;
   @Prop({ default: false })
   notifyWeeklyReports: boolean;
+  @Prop({ type: Buffer, select: false })
+  photo?: Buffer;
+
+  @Prop()
+  photoUrl?: string;
+
+  @Prop()
+  photoName?: string;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
