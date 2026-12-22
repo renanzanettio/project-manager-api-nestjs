@@ -31,6 +31,14 @@ export class Task {
 
   @Prop({ required: true })
   endDate: Date;
+  @Prop({ type: Buffer, select: false })
+  cover?: Buffer;
+
+  @Prop()
+  coverUrl?: string;
+
+  @Prop()
+  coverName?: string;
 }
 
 export const TaskSchema = SchemaFactory.createForClass(Task);
